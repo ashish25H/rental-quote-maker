@@ -13,8 +13,8 @@ Run `npm run build` to build the static frontend into `dist/`.
 ## Demo
 
 1. Click **Use example**, then **Extract with AI**. The request lists 30 folding chairs at 4 each, 3 tables, and delivery at 40.
-2. Confirm that the tables have a blank unit price. Enter `25` and check that the total is `235.00`.
-3. Add a customer or reference if you like, then click **Print quote**. Switch to **Invoice** under Document details to print the same line items as an invoice.
+2. Replace the sample request with `25 for tables` and click **Extract with AI** again. The existing table row should show 3 at 25 each and the document total should be `235.00`.
+3. Choose **Quote** or **Invoice** and add a customer or reference if you like. When the document is ready, **Print quote** or **Print invoice** appears below the total and readiness message.
 
 Use a sample request or omit personal details when trying extraction. The pasted request is sent to Gemini. The document details entered separately stay in the browser.
 

@@ -12,7 +12,6 @@
     <header class="site-header">
       <div class="topbar">
         <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Rental Quote Maker</a>
-        <button class="button button-primary" id="print" type="button">Print quote</button>
       </div>
     </header>
 
@@ -29,7 +28,7 @@
               <span class="section-mark" aria-hidden="true">✦</span>
               <div>
                 <h2 id="request-heading">Customer request</h2>
-                <p id="request-help">Paste a message with the items, quantities, and any agreed prices.</p>
+                <p id="request-help">Paste a rental request or update a price with a follow-up like “25 for tables.”</p>
               </div>
             </div>
             <label class="visually-hidden" for="request">Rental request</label>
@@ -87,6 +86,7 @@
             </table>
             <div class="document-total"><span>Total</span><strong id="total">0.00</strong></div>
             <p id="review-status" class="review-status" role="status" aria-live="polite">Add an item to print your quote.</p>
+            <button class="button button-primary document-print" id="print" type="button" hidden>Print quote</button>
           </article>
         </aside>
       </div>

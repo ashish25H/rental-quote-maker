@@ -1,4 +1,6 @@
+import '@fontsource-variable/montserrat';
 import './styles.css';
+import { matchingItems, priceClarification, requestCurrencyError, resolvePriceCorrection } from './price-corrections.js';
 
 const byId = id => document.getElementById(id);
 const lines = byId('line-items');
@@ -13,7 +15,7 @@ const currency = byId('currency');
 const documentType = byId('document-type');
 const reviewStatus = byId('review-status');
 const sample = 'Need 30 folding chairs at 4 each, 3 tables, and delivery for 40.';
-let lastExtractedRequest = '';
+let lastAddedRequest = '';
 
 function addItem(item = { quantity: 1 }, moveFocus = false) {
   const row = template.content.firstElementChild.cloneNode(true);
@@ -41,9 +43,13 @@ function readItem(row) {
     unitCents: hasPrice ? Math.round(unitPrice.valueAsNumber * 100) : null,
     amountCents: hasName && hasQuantity && hasPrice
       ? quantity.valueAsNumber * Math.round(unitPrice.valueAsNumber * 100) : null,
-    missing: empty ? null : [name, quantity, unitPrice].find((_, index) => ![hasName, hasQuantity, hasPrice][index]),
+    incomplete: !empty && !(hasName && hasQuantity && hasPrice),
     empty,
   };
+}
+
+function namedItems() {
+  return Array.from(lines.children, row => ({ row, ...readItem(row) })).filter(item => item.name);
 }
 
 function appendPreviewRow(values) {
@@ -73,7 +79,6 @@ function renderDocument() {
   byId('page-heading').textContent = `Build a rental ${type}`;
   byId('page-description').textContent = `Turn a customer’s party-rental request into a clear, itemized ${type}.`;
   byId('preview-type').textContent = label;
-  printButton.textContent = `Print ${type}`;
   byId('preview-business').textContent = business;
   byId('preview-business').hidden = !business;
   byId('preview-reference').textContent = reference;
@@ -88,7 +93,6 @@ function renderDocument() {
   let total = 0;
   let itemCount = 0;
   let incompleteCount = 0;
-  let firstIncomplete;
   previewItems.replaceChildren();
 
   for (const row of lines.children) {
@@ -98,10 +102,7 @@ function renderDocument() {
 
     itemCount++;
     total += item.amountCents ?? 0;
-    if (item.missing) {
-      incompleteCount++;
-      firstIncomplete ??= item.missing;
-    }
+    if (item.incomplete) incompleteCount++;
     appendPreviewRow([item.name || 'Untitled item', item.quantity ?? '—', format(item.unitCents), format(item.amountCents)]);
   }
 
@@ -120,7 +121,8 @@ function renderDocument() {
   }
   if (reviewStatus.textContent !== status) reviewStatus.textContent = status;
   reviewStatus.dataset.state = incompleteCount ? 'review' : itemCount ? 'ready' : 'empty';
-  return { itemCount, firstIncomplete };
+  printButton.textContent = `Print ${type}`;
+  printButton.hidden = itemCount === 0 || incompleteCount > 0;
 }
 
 function showExtractionStatus(message, state) {
@@ -128,8 +130,19 @@ function showExtractionStatus(message, state) {
   extractionStatus.dataset.state = state;
 }
 
+function validateRequestCurrency(text) {
+  const error = requestCurrencyError(text, currency.value);
+  if (!error) return true;
+  showExtractionStatus(error, 'currency-error');
+  return false;
+}
+
+currency.addEventListener('change', () => {
+  if (extractionStatus.dataset.state === 'currency-error') showExtractionStatus('', '');
+});
+
 request.addEventListener('input', () => {
-  extractButton.disabled = request.value.trim() === lastExtractedRequest && !!lastExtractedRequest;
+  extractButton.disabled = request.value.trim() === lastAddedRequest && !!lastAddedRequest;
   showExtractionStatus('', '');
 });
 
@@ -146,6 +159,25 @@ extractButton.addEventListener('click', async () => {
     request.focus();
     return;
   }
+  if (!validateRequestCurrency(text)) return;
+
+  const correction = resolvePriceCorrection(text, namedItems());
+  if (correction) {
+    if (correction.question) {
+      showExtractionStatus(correction.question, 'error');
+      return;
+    }
+
+    const unitPrice = correction.item.row.querySelector('[data-field="unitPrice"]');
+    if (correction.price > Number(unitPrice.max)) {
+      showExtractionStatus(`Enter a unit price of ${Number(unitPrice.max).toLocaleString()} or less.`, 'error');
+      return;
+    }
+    unitPrice.value = correction.price;
+    renderDocument();
+    showExtractionStatus(`Updated the unit price for ${correction.item.name} to ${correction.price.toFixed(2)}.`, 'success');
+    return;
+  }
 
   extractButton.disabled = true;
   request.readOnly = true;
@@ -160,8 +192,18 @@ extractButton.addEventListener('click', async () => {
     });
     const result = await response.json();
     if (!response.ok) throw new Error(result.error);
+    if (!validateRequestCurrency(text)) return;
     if (!result.items.length) {
       showExtractionStatus('No rental items found. Try a more specific request or add an item.', 'error');
+      return;
+    }
+
+    const existing = namedItems();
+    for (const item of result.items) {
+      const matches = matchingItems(item.name, existing);
+      if (!matches.length) continue;
+
+      showExtractionStatus(priceClarification(item.name, matches.length), 'error');
       return;
     }
 
@@ -170,7 +212,7 @@ extractButton.addEventListener('click', async () => {
     }
     for (const item of result.items) addItem(item);
     renderDocument();
-    lastExtractedRequest = text;
+    lastAddedRequest = text;
     const count = result.items.length;
     showExtractionStatus(`${count} ${count === 1 ? 'item' : 'items'} added. Review the quantities and prices below.`, 'success');
   } catch (error) {
@@ -178,7 +220,7 @@ extractButton.addEventListener('click', async () => {
       ? error.message : 'Extraction is unavailable. Try again or add items by hand.';
     showExtractionStatus(message, 'error');
   } finally {
-    extractButton.disabled = request.value.trim() === lastExtractedRequest;
+    extractButton.disabled = request.value.trim() === lastAddedRequest;
     request.readOnly = false;
     byId('example').disabled = false;
   }
@@ -202,15 +244,8 @@ lines.addEventListener('click', event => {
 document.querySelector('.details-fields').addEventListener('input', renderDocument);
 
 printButton.addEventListener('click', () => {
-  const { itemCount, firstIncomplete } = renderDocument();
-  if (!itemCount) {
-    const row = lines.firstElementChild ?? addItem();
-    row.querySelector('[data-field="name"]').focus();
-  } else if (firstIncomplete) {
-    firstIncomplete.focus();
-  } else {
-    window.print();
-  }
+  renderDocument();
+  if (!printButton.hidden) window.print();
 });
 
 addItem();
