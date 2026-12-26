@@ -71,7 +71,10 @@
             <div class="document-header">
               <div>
                 <p class="document-business" id="preview-business" hidden></p>
-                <h2 id="preview-type">Quote</h2>
+                <div class="document-heading">
+                  <h2 id="preview-type">Quote</h2>
+                  <span class="document-draft" id="preview-draft" hidden>Draft</span>
+                </div>
                 <p class="document-reference" id="preview-reference" hidden></p>
               </div>
               <span class="document-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
@@ -84,9 +87,11 @@
               <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
               <tbody id="preview-items"></tbody>
             </table>
-            <div class="document-total"><span>Total</span><strong id="total">0.00</strong></div>
-            <p id="review-status" class="review-status" role="status" aria-live="polite">Add an item to print your quote.</p>
-            <button class="button button-primary document-print" id="print" type="button" hidden>Print quote</button>
+            <div class="document-summary">
+              <div class="document-total"><span id="total-label">Total</span><strong id="total">0.00</strong></div>
+              <p id="review-status" class="review-status" role="status" aria-live="polite">Add an item to print your quote.</p>
+              <button class="button button-primary document-print" id="print" type="button" hidden>Print quote</button>
+            </div>
           </article>
         </aside>
       </div>

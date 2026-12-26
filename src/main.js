@@ -112,17 +112,26 @@ function renderDocument() {
     previewItems.firstElementChild.className = 'empty-row';
   }
 
+  const ready = itemCount > 0 && incompleteCount === 0;
+  const draftInvoice = type === 'invoice' && !ready;
+  byId('document').toggleAttribute('data-draft', draftInvoice);
+  byId('preview-draft').hidden = !draftInvoice;
+  byId('total-label').textContent = draftInvoice ? 'Subtotal for priced items' : 'Total';
   byId('total').textContent = format(total);
-  let status = `Add an item to print your ${type}.`;
-  if (itemCount) {
-    status = incompleteCount
-      ? `Complete ${incompleteCount === 1 ? '1 line item' : `${incompleteCount} line items`} before printing.`
-      : `Ready to print your ${type}.`;
+
+  let status = draftInvoice ? 'Add an item to complete this draft invoice.' : `Add an item to print your ${type}.`;
+  if (ready) {
+    status = `Ready to print your ${type}.`;
+  } else if (incompleteCount) {
+    const remaining = `${incompleteCount} ${incompleteCount === 1 ? 'line item' : 'line items'}`;
+    status = draftInvoice
+      ? `Complete ${remaining} before sending this invoice. The subtotal excludes incomplete items.`
+      : `Complete ${remaining} before printing.`;
   }
   if (reviewStatus.textContent !== status) reviewStatus.textContent = status;
-  reviewStatus.dataset.state = incompleteCount ? 'review' : itemCount ? 'ready' : 'empty';
+  reviewStatus.dataset.state = draftInvoice || incompleteCount ? 'review' : ready ? 'ready' : 'empty';
   printButton.textContent = `Print ${type}`;
-  printButton.hidden = itemCount === 0 || incompleteCount > 0;
+  printButton.hidden = !ready;
 }
 
 function showExtractionStatus(message, state) {

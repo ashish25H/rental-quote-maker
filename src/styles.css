@@ -81,7 +81,9 @@ input:focus, textarea:focus, select:focus { border-color: #589073; outline: 2px 
 .live-indicator i { width: 7px; height: 7px; border-radius: 50%; background: #428566; }
 .document { padding: 25px; min-height: 330px; background: #fff; border: 1px solid #dce5da; border-radius: 10px; box-shadow: 0 5px 12px #1d302a08; }
 .document-header { display: flex; align-items: start; justify-content: space-between; gap: 12px; padding-bottom: 21px; border-bottom: 1px solid var(--line); }
+.document-heading { display: flex; align-items: center; flex-wrap: wrap; gap: 8px 11px; }
 .document-header h2 { font-size: 38px; line-height: 1.04; letter-spacing: -.065em; }
+.document-draft { padding: 4px 8px; border: 1px solid #eacda8; border-radius: 6px; background: #fff5e8; color: #814613; font-size: 12px; font-weight: 700; }
 .document-business { color: var(--green); font-size: 13px; font-weight: 720; margin-bottom: 5px; overflow-wrap: anywhere; }
 .document-reference { color: var(--muted); font-size: 12px; margin-top: 6px; overflow-wrap: anywhere; }
 .document-mark { width: 38px; height: 38px; background: var(--light-green); }
@@ -97,6 +99,7 @@ input:focus, textarea:focus, select:focus { border-color: #589073; outline: 2px 
 .document-table :is(th, td):last-child { padding-right: 0; }
 .document-table .empty-row td { text-align: center; color: var(--muted); padding: 23px 0; }
 .document-total { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-top: 15px; padding: 10px 12px; background: #edf3ea; border-radius: 7px; color: var(--green); font-weight: 700; font-size: 13px; }
+.document[data-draft] .document-total { background: #fff5e8; color: #814613; }
 .document-total strong { overflow-wrap: anywhere; text-align: right; font-size: 21px; font-variant-numeric: tabular-nums; letter-spacing: -.035em; }
 .review-status { color: var(--muted); font-size: 12px; line-height: 1.4; margin-top: 11px; }
 .review-status[data-state="review"] { color: #814613; }
@@ -135,6 +138,7 @@ input:focus, textarea:focus, select:focus { border-color: #589073; outline: 2px 
   .workspace { width: 100%; padding: 0; }
   .workspace-grid { display: block; }
   .preview, .document { position: static; margin: 0; padding: 0; border: 0; box-shadow: none; background: white; }
+  .document[data-draft] .review-status { display: block; }
   .document-total { print-color-adjust: exact; }
-  .document-table tr, .document-total { break-inside: avoid; }
+  .document-table tr, .document-summary { break-inside: avoid; }
 }
