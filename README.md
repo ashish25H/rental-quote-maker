@@ -20,4 +20,14 @@ Use a sample request or omit personal details when trying extraction. The pasted
 
 ## Deploy
 
-Import the GitHub repository into Netlify. The included `netlify.toml` sets the build command, publish directory, functions directory, and Node version. Add `GEMINI_API_KEY` to the Netlify project's environment variables for Functions and deploy. Open the live URL and repeat the demo to verify the production integration.
+The included `netlify.toml` sets the build command, publish directory, functions directory, and Node version. For a Git-connected project that supports Functions-scoped variables, set `GEMINI_API_KEY` as a production Functions secret in Netlify.
+
+The hackathon demo uses a manual production deployment with a deploy-only secret. With the Netlify CLI signed in and linked to the project, set `GEMINI_API_KEY` in your terminal session and run:
+
+```sh
+npm ci
+npm run build
+netlify deploy --prod --no-build --skip-functions-cache --secret-env "GEMINI_API_KEY=$GEMINI_API_KEY"
+```
+
+Open the live URL and repeat the demo to verify the production integration after each deployment.
