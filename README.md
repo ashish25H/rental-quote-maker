@@ -1,0 +1,23 @@
+# Rental Quote Maker
+
+A small web app for solo party-rental operators. Turn a customer request into editable rental items, choose quote or invoice, and print the finished document or save it as a PDF from the browser.
+
+## Run on localhost
+
+1. Use Node.js 22.12 or newer and run `npm ci`.
+2. Copy `.env.example` to `.env` and set `GEMINI_API_KEY` using a free-tier key from [Google AI Studio](https://aistudio.google.com/api-keys). The key stays on the server. Manual line-item entry also works without a key.
+3. Run `npm run dev` and open [localhost:5173](http://localhost:5173). The Vite dev server runs the same extraction handler that Netlify deploys.
+
+Run `npm run build` to build the static frontend into `dist/`.
+
+## Demo
+
+1. Click **Use example**, then **Extract with AI**. The request lists 30 folding chairs at 4 each, 3 tables, and delivery at 40.
+2. Confirm that the tables have a blank unit price. Enter `25` and check that the total is `235.00`.
+3. Add a customer or reference if you like, then click **Print quote**. Switch to **Invoice** under Document details to print the same line items as an invoice.
+
+Use a sample request or omit personal details when trying extraction. The pasted request is sent to Gemini. The document details entered separately stay in the browser.
+
+## Deploy
+
+Import the GitHub repository into Netlify. The included `netlify.toml` sets the build command, publish directory, functions directory, and Node version. Add `GEMINI_API_KEY` to the Netlify project's environment variables for Functions and deploy. Open the live URL and repeat the demo to verify the production integration.

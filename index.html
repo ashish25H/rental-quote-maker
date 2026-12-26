@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f4f6f1">
+    <meta name="description" content="Turn a party-rental request into an editable quote or invoice.">
+    <title>Rental Quote Maker</title>
+    <script type="module" src="/src/main.js"></script>
+  </head>
+  <body>
+    <header class="site-header">
+      <div class="topbar">
+        <a href="./" class="brand"><span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span> Rental Quote Maker</a>
+        <button class="button button-primary" id="print" type="button">Print quote</button>
+      </div>
+    </header>
+
+    <main class="workspace">
+      <div class="page-title">
+        <h1 id="page-heading">Build a rental quote</h1>
+        <p id="page-description">Turn a customer’s party-rental request into a clear, itemized quote.</p>
+      </div>
+
+      <div class="workspace-grid">
+        <div class="editor">
+          <section class="panel request-panel" aria-labelledby="request-heading">
+            <div class="section-title">
+              <span class="section-mark" aria-hidden="true">✦</span>
+              <div>
+                <h2 id="request-heading">Customer request</h2>
+                <p id="request-help">Paste a message with the items, quantities, and any agreed prices.</p>
+              </div>
+            </div>
+            <label class="visually-hidden" for="request">Rental request</label>
+            <textarea id="request" maxlength="2400" aria-describedby="request-help" placeholder="Need 30 folding chairs at 4 each, 3 tables, and delivery for 40…"></textarea>
+            <div class="request-actions">
+              <button class="button button-primary" id="extract" type="button"><span aria-hidden="true">✦</span> Extract with AI</button>
+              <button class="button button-text" id="example" type="button">Use example</button>
+            </div>
+            <p class="status" id="extraction-status" role="status" aria-live="polite"></p>
+          </section>
+
+          <section class="panel items-panel" aria-labelledby="items-heading">
+            <div class="section-title spaced">
+              <div>
+                <h2 id="items-heading">Line items</h2>
+                <p>Review each item before printing.</p>
+              </div>
+              <button class="button button-outline" id="add-item" type="button"><span aria-hidden="true">+</span> Add item</button>
+            </div>
+            <div class="line-labels" aria-hidden="true"><span>Item</span><span>Qty</span><span>Unit price</span><span>Amount</span><span></span></div>
+            <div id="line-items"></div>
+          </section>
+
+          <section class="panel details-panel" aria-labelledby="details-heading">
+            <div class="section-title"><div><h2 id="details-heading">Document details</h2><p>Add the details you want to show on the printout.</p></div></div>
+            <div class="details-fields">
+              <label>Document type<select id="document-type"><option value="quote">Quote</option><option value="invoice">Invoice</option></select></label>
+              <label>Currency<select id="currency"><option value="">No symbol</option><option value="INR">INR (₹)</option><option value="USD">USD ($)</option><option value="GBP">GBP (£)</option><option value="EUR">EUR (€)</option><option value="CAD">CAD ($)</option><option value="AUD">AUD ($)</option></select></label>
+              <label>Your business<input id="business" maxlength="100" autocomplete="organization" placeholder="Business name"></label>
+              <label>Prepared for<input id="customer" maxlength="100" placeholder="Customer name"></label>
+              <label>Reference<input id="reference" maxlength="40" placeholder="e.g. Q-1042"></label>
+              <label>Event date<input id="event-date" type="date"></label>
+            </div>
+          </section>
+        </div>
+
+        <aside class="preview" aria-labelledby="preview-heading">
+          <div class="preview-label"><h2 id="preview-heading">Document preview</h2><span class="live-indicator"><i></i> Live</span></div>
+          <article class="document" id="document">
+            <div class="document-header">
+              <div>
+                <p class="document-business" id="preview-business" hidden></p>
+                <h2 id="preview-type">Quote</h2>
+                <p class="document-reference" id="preview-reference" hidden></p>
+              </div>
+              <span class="document-mark" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            </div>
+            <dl class="document-details" id="preview-details" hidden>
+              <div id="customer-detail" hidden><dt>Prepared for</dt><dd id="preview-customer"></dd></div>
+              <div id="date-detail" hidden><dt>Event date</dt><dd id="preview-date"></dd></div>
+            </dl>
+            <table class="document-table">
+              <thead><tr><th scope="col">Item</th><th scope="col">Qty</th><th scope="col">Unit price</th><th scope="col">Amount</th></tr></thead>
+              <tbody id="preview-items"></tbody>
+            </table>
+            <div class="document-total"><span>Total</span><strong id="total">0.00</strong></div>
+            <p id="review-status" class="review-status" role="status" aria-live="polite">Add an item to print your quote.</p>
+          </article>
+        </aside>
+      </div>
+    </main>
+
+    <template id="line-template">
+      <div class="line-item">
+        <label class="line-field name-field"><span>Item</span><input data-field="name" maxlength="120" placeholder="e.g. Folding chairs"></label>
+        <label class="line-field"><span>Qty</span><input data-field="quantity" type="number" inputmode="numeric" min="1" max="10000" step="1" placeholder="—"></label>
+        <label class="line-field"><span>Unit price</span><input data-field="unitPrice" type="number" inputmode="decimal" min="0" max="1000000" step="0.01" placeholder="—"></label>
+        <span class="line-amount"><span>Amount</span><output>—</output></span>
+        <button class="remove-item" type="button" aria-label="Remove item" title="Remove item">×</button>
+      </div>
+    </template>
+  </body>
+</html>
